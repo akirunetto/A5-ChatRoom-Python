@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A5 LAN ChatRoom</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <!-- Socket.IO Client -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+    <style>
+        body {
+            background-color: #008080;
+            /* Windows 95 classic desktop background */
+            font-family: 'VT323', monospace;
+            font-size: 1.25rem;
+        }
+
+        .win95-bg {
+            background-color: #c0c0c0;
+        }
+
+        .win95-border {
+            border: 2px solid;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-bottom-color: #808080;
+            border-right-color: #808080;
+        }
+
+        .win95-border-inset {
+            border: 2px solid;
+            border-top-color: #808080;
+            border-left-color: #808080;
+            border-bottom-color: #ffffff;
+            border-right-color: #ffffff;
+            background-color: white;
+        }
+
+        .title-bar {
+            background-color: #000080;
+            color: white;
+        }
+
+        .btn-win95 {
+            background-color: #c0c0c0;
+            border: 2px solid;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-bottom-color: #000000;
+            border-right-color: #000000;
+            box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+        }
+
+        .btn-win95:active {
+            border-top-color: #000000;
+            border-left-color: #000000;
+            border-bottom-color: #ffffff;
+            border-right-color: #ffffff;
+            box-shadow: inset 1px 1px #808080;
+            padding-top: 2px;
+            padding-left: 2px;
+        }
+
+        /* CRT Overlay Filter */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%,
+                    rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            opacity: 0.5;
+            display: none;
+            /* Toggled by JS */
+        }
+
+        .crt-active {
+            display: block;
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% {
+                opacity: 0.45;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 0.45;
+            }
+        }
+
+        /* Scrollbar aesthetics for webkit */
+        ::-webkit-scrollbar {
+            width: 16px;
+            background: #c0c0c0;
+            border-left: 1px solid #808080;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border: 2px solid;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-bottom-color: #808080;
+            border-right-color: #808080;
+        }
+    </style>
+</head>
+
+<body class="h-screen w-screen flex items-center justify-center overflow-hidden text-black relative select-none">
+
+    <!-- Full-screen CRT effect -->
+    <div id="crt-overlay" class="crt-overlay crt-active"></div>
+
+    <!-- Login Modal Box -->
+    <div id="login-modal" class="absolute z-50 flex items-center justify-center w-full h-full bg-black bg-opacity-60">
+        <div class="win95-bg win95-border w-80 shadow-lg flex flex-col">
+            <!-- Modal Title Bar -->
+            <div class="title-bar flex justify-between items-center px-1 py-1">
+                <span class="font-bold flex items-center gap-1">
+                    <span class="bg-blue-400 w-3 h-3 inline-block mr-1"></span> Connect to LAN
+                </span>
+                <button
+                    class="btn-win95 w-6 h-6 flex items-center justify-center font-bold text-black focus:outline-none">X</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 flex flex-col gap-3">
+                <p>Welcome to ChatRoom 95.</p>
+                <div>
+                    <label class="block mb-1">Enter Nickname:</label>
+                    <input type="text" id="nickname-input"
+                        class="w-full win95-border-inset px-2 py-1 focus:outline-none" placeholder="Anonymous">
+                </div>
+                <div class="flex justify-end mt-2">
+                    <button id="join-btn" class="btn-win95 px-6 py-1 focus:outline-none">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat Window (Initially Hidden) -->
+    <div id="main-app" class="win95-bg win95-border w-full h-full flex flex-col shadow-xl hidden relative z-10">
+        <!-- Application Title Bar -->
+        <div class="title-bar flex justify-between items-center px-1 py-1 cursor-default">
+            <span class="font-bold flex items-center gap-1">
+                <span class="bg-blue-400 w-3 h-3 inline-block mr-1"></span> LAN ChatRoom 95
+            </span>
+            <div class="flex gap-1">
+                <button
+                    class="btn-win95 w-5 h-5 flex items-center justify-center font-bold text-black focus:outline-none text-sm pb-1">_</button>
+                <button
+                    class="btn-win95 w-5 h-5 flex items-center justify-center font-bold text-black focus:outline-none text-sm">☐</button>
+                <button
+                    class="btn-win95 w-5 h-5 flex items-center justify-center font-bold text-black focus:outline-none text-sm">X</button>
+            </div>
+        </div>
+
+        <!-- Menu Bar -->
+        <div class="flex gap-4 px-2 py-1 text-sm border-b border-gray-400">
+            <span class="cursor-pointer hover:bg-blue-800 hover:text-white px-1">File</span>
+            <span class="cursor-pointer hover:bg-blue-800 hover:text-white px-1">Edit</span>
+            <span class="cursor-pointer hover:bg-blue-800 hover:text-white px-1" id="toggle-crt">View (Toggle
+                CRT)</span>
+            <span class="cursor-pointer hover:bg-blue-800 hover:text-white px-1">Help</span>
+        </div>
+
+        <!-- Layout Body -->
+        <div class="flex flex-1 p-2 gap-2 overflow-hidden">
+
+            <!-- Left Side: Chat History & Input -->
+            <div class="flex flex-col flex-1 gap-2">
+                <!-- Chat View -->
+                <div id="chat-box"
+                    class="flex-1 win95-border-inset p-2 overflow-y-auto bg-white flex flex-col gap-1 select-text">
+                    <!-- Dynamic Messages Output -->
+                </div>
+
+                <!-- Chat Input Controls -->
+                <div class="flex gap-2 items-center">
+                    <span class="font-bold">Say:</span>
+                    <input type="text" id="message-input" class="flex-1 win95-border-inset px-2 py-1 focus:outline-none"
+                        placeholder="Type a message...">
+                    <button id="send-btn" class="btn-win95 px-4 py-1 focus:outline-none font-bold">Send</button>
+                </div>
+            </div>
+
+            <!-- Right Side: Sidebar -->
+            <div class="w-48 flex flex-col gap-2">
+                <!-- Presence Changer -->
+                <div class="flex flex-col gap-1">
+                    <span class="font-bold">My Status:</span>
+                    <select id="status-select" class="win95-border-inset py-1 px-1 focus:outline-none">
+                        <option value="Online">🟢 Online</option>
+                        <option value="Busy">🔴 Busy</option>
+                        <option value="Idle">🌙 Idle</option>
+                    </select>
+                </div>
+
+                <!-- Online Users Panel -->
+                <div class="flex flex-col flex-1">
+                    <span class="font-bold mb-1">Users Online: <span id="user-count">0</span></span>
+                    <div id="users-box" class="flex-1 win95-border-inset p-2 overflow-y-auto bg-white">
+                        <!-- Dynamic User List Output -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Status Bar -->
+        <div class="px-2 py-1 text-sm border-t-2 border-t-gray-500 border-b-2 border-b-white flex gap-4 bg-[#c0c0c0]">
+            <span id="connection-status">Not connected.</span>
+            <span class="border-l-2 border-gray-400 pl-2 text-gray-600" id="server-ip-display">Waiting for Server
+                IP...</span>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+
+</html>
