@@ -142,17 +142,36 @@ function connectToServer(ip) {
 // ==================================
 
 function appendMessage(msg) {
-    const msgDiv = document.createElement("div");
-    msgDiv.className = "text-sm";
+    const isMe = msg.nickname === currentNickname;
+    const msgContainer = document.createElement("div");
+    msgContainer.className = "flex w-full mb-3";
     
-    let nickClass = "text-blue-800 font-bold";
     if (msg.nickname === "SYSTEM") {
-        nickClass = "text-gray-600 italic";
+        msgContainer.className += " justify-center";
+        msgContainer.innerHTML = `<span class="text-gray-500 italic text-xs bg-gray-200 px-3 py-1 rounded-full win95-border">${msg.timestamp} - ${escapeHtml(msg.message)}</span>`;
+    } else {
+        msgContainer.className += isMe ? " justify-end" : " justify-start";
+        
+        const bubble = document.createElement("div");
+        bubble.className = "max-w-[75%] p-2 rounded-lg border-2 border-gray-400 shadow-sm flex flex-col";
+        // Accent color for current user, light gray for others
+        bubble.style.backgroundColor = isMe ? "#EEB8C4" : "#f3f4f6";
+        bubble.style.color = "#1a1a1a";
+
+        const header = document.createElement("div");
+        header.className = "text-xs font-bold mb-1 flex justify-between gap-4 border-b border-gray-400 pb-1";
+        header.innerHTML = `<span style="color: ${msg.color || '#1a1a1a'}">${escapeHtml(msg.nickname)}</span> <span class="text-gray-600 font-normal">${msg.timestamp}</span>`;
+        
+        const body = document.createElement("div");
+        body.className = "break-words text-base font-sans";
+        body.textContent = msg.message;
+        
+        bubble.appendChild(header);
+        bubble.appendChild(body);
+        msgContainer.appendChild(bubble);
     }
     
-    msgDiv.innerHTML = `<span class="text-gray-500">${msg.timestamp}</span> <span class="${nickClass}">${escapeHtml(msg.nickname)}:</span> <span class="break-words">${escapeHtml(msg.message)}</span>`;
-    
-    chatBox.appendChild(msgDiv);
+    chatBox.appendChild(msgContainer);
     
     // Auto scroll to bottom
     chatBox.scrollTop = chatBox.scrollHeight;

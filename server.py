@@ -2,6 +2,7 @@ import threading
 import sys
 import os
 import json
+import random
 import webview
 from flask import Flask, request
 from flask_socketio import SocketIO, emit, disconnect
@@ -19,6 +20,8 @@ MAX_HISTORY = 50
 banned_ips = set()
 
 WIB = timezone(timedelta(hours=7))
+
+CHAT_COLORS = ['#e6194B', '#3cb44b', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#469990', '#9A6324', '#800000', '#808000', '#000075']
 
 def get_timestamp():
     return datetime.now(WIB).strftime('[%H:%M:%S]')
@@ -143,7 +146,8 @@ def handle_disconnect():
 def handle_join(data):
     ip = request.remote_addr
     nickname = data.get('nickname', 'Anonymous')
-    users[request.sid] = {"nickname": nickname, "status": "Online", "ip": ip}
+    user_color = random.choice(CHAT_COLORS)
+    users[request.sid] = {"nickname": nickname, "status": "Online", "ip": ip, "color": user_color}
     
     emit('chat_history', message_history)
     socketio.emit('update_users', list(users.values()))
@@ -170,10 +174,12 @@ def handle_message(data):
         return
     
     nickname = users[request.sid]['nickname']
+    color = users[request.sid].get('color', '#000000')
     msg_obj = {
         "nickname": nickname,
         "message": msg_text,
-        "timestamp": get_timestamp()
+        "timestamp": get_timestamp(),
+        "color": color
     }
     message_history.append(msg_obj)
     if len(message_history) > MAX_HISTORY:
@@ -214,7 +220,7 @@ def main():
         
     # Create the Frameless PyWebView Window
     window = webview.create_window(
-        title='LAN ChatRoom 95 - Server Admin',
+        title='A5 ChatRoom - Server Admin',
         url=f'file://{html_path}',
         width=850,
         height=600,

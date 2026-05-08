@@ -81,7 +81,7 @@ def main():
     api = WindowApi()
     
     window = webview.create_window(
-        title='LAN ChatRoom 95',
+        title='A5 ChatRoom',
         url=f'file://{html_path}',
         width=800,
         height=600,
