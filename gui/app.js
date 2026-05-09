@@ -5,6 +5,7 @@ let currentNickname = "";
 const loginModal = document.getElementById("login-modal");
 const mainApp = document.getElementById("main-app");
 const nicknameInput = document.getElementById("nickname-input");
+const fontInput = document.getElementById("font-input");
 const joinBtn = document.getElementById("join-btn");
 
 const chatBox = document.getElementById("chat-box");
@@ -63,7 +64,8 @@ joinBtn.addEventListener("click", () => {
         connectToServer("127.0.0.1");
     } else {
         // If already connected, just emit join
-        socket.emit("join", { nickname: currentNickname });
+        const chosenFont = fontInput ? fontInput.value : "'VT323', monospace";
+        socket.emit("join", { nickname: currentNickname, font: chosenFont });
     }
 });
 
@@ -97,7 +99,8 @@ function connectToServer(ip) {
         
         // Only join automatically if the user already passed the nickname screen
         if (currentNickname) {
-            socket.emit("join", { nickname: currentNickname });
+            const chosenFont = fontInput ? fontInput.value : "'VT323', monospace";
+            socket.emit("join", { nickname: currentNickname, font: chosenFont });
         }
     });
 
@@ -131,7 +134,7 @@ function connectToServer(ip) {
             if (user.status === "Busy") icon = "🔴";
             if (user.status === "Idle") icon = "🌙";
             
-            userDiv.innerHTML = `<span>${icon}</span> <span class="truncate">${escapeHtml(user.nickname)}</span>`;
+            userDiv.innerHTML = `<span>${icon}</span> <span class="truncate" style="font-family: ${user.font || "'VT323', monospace"}; color: ${user.color || '#1a1a1a'}">${escapeHtml(user.nickname)}</span>`;
             usersBox.appendChild(userDiv);
         });
     });
@@ -164,6 +167,7 @@ function appendMessage(msg) {
         
         const body = document.createElement("div");
         body.className = "break-words text-base font-sans";
+        body.style.fontFamily = msg.font || "'VT323', monospace";
         body.textContent = msg.message;
         
         bubble.appendChild(header);

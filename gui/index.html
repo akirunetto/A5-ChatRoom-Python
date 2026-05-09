@@ -8,7 +8,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Share+Tech+Mono&family=Space+Mono&family=VT323&display=swap" rel="stylesheet">
     <!-- Socket.IO Client -->
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 
@@ -145,7 +145,17 @@
                     <input type="text" id="nickname-input"
                         class="w-full win95-border-inset px-2 py-1 focus:outline-none" placeholder="Anonymous">
                 </div>
-                <div class="flex justify-end mt-2">
+                <div class="mt-2">
+                    <label class="block text-sm font-bold mb-1">Select Font:</label>
+                    <select id="font-input" class="w-full win95-border-inset p-1 focus:outline-none bg-white">
+                        <option value="'VT323', monospace" style="font-family: 'VT323', monospace;">VT323</option>
+                        <option value="'DotGothic16', sans-serif" style="font-family: 'DotGothic16', sans-serif;">DotGothic16</option>
+                        <option value="'Courier New', Courier, monospace" style="font-family: 'Courier New', Courier, monospace;">Courier New</option>
+                        <option value="'Share Tech Mono', monospace" style="font-family: 'Share Tech Mono', monospace;">Share Tech Mono</option>
+                        <option value="'Space Mono', monospace" style="font-family: 'Space Mono', monospace;">Space Mono</option>
+                    </select>
+                </div>
+                <div class="flex justify-end mt-3">
                     <button id="join-btn" class="btn-win95 px-6 py-1 focus:outline-none">OK</button>
                 </div>
             </div>

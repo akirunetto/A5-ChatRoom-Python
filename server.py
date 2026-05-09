@@ -146,8 +146,9 @@ def handle_disconnect():
 def handle_join(data):
     ip = request.remote_addr
     nickname = data.get('nickname', 'Anonymous')
+    font = data.get('font', "'VT323', monospace")
     user_color = random.choice(CHAT_COLORS)
-    users[request.sid] = {"nickname": nickname, "status": "Online", "ip": ip, "color": user_color}
+    users[request.sid] = {"nickname": nickname, "status": "Online", "ip": ip, "color": user_color, "font": font}
     
     emit('chat_history', message_history)
     socketio.emit('update_users', list(users.values()))
@@ -175,11 +176,13 @@ def handle_message(data):
     
     nickname = users[request.sid]['nickname']
     color = users[request.sid].get('color', '#000000')
+    font = users[request.sid].get('font', "'VT323', monospace")
     msg_obj = {
         "nickname": nickname,
         "message": msg_text,
         "timestamp": get_timestamp(),
-        "color": color
+        "color": color,
+        "font": font
     }
     message_history.append(msg_obj)
     if len(message_history) > MAX_HISTORY:
